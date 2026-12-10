@@ -17,6 +17,7 @@ https://vote.ext.......com
 No campo docOrigem de `Pessoa` marque a inscrição do candidato junto ao Conre. Passe esse valor junto ao nome para eles, para identificarem quem votou.
 
 ## Provisionar PostgreSQL
+
 `heroku addons:create heroku-postgresql:essential-0`
 
 ## Banco local
@@ -46,6 +47,10 @@ Banco Heroku é +3 do que aqui (conferir devido a horário de verão)
 ## Push conres branch to Heroku
 
 git push heroku conres:master
+
+`git push heroku master`
+
+Fazer _deploy_ novamente não apaga o banco de dados.
 
 ## Contagem
 
