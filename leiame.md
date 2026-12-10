@@ -1,6 +1,6 @@
 # Comandos
 
-Estamos usando a stack heroku-22.
+Estamos usando a stack heroku-24.
 
 ## Iniciar com profile local dev
 
@@ -15,6 +15,9 @@ https://vote.ext.......com
 ## DocOrigem
 
 No campo docOrigem de `Pessoa` marque a inscrição do candidato junto ao Conre. Passe esse valor junto ao nome para eles, para identificarem quem votou.
+
+## Provisionar PostgreSQL
+`heroku addons:create heroku-postgresql:essential-0`
 
 ## Banco local
 

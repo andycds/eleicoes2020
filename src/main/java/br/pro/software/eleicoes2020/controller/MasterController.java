@@ -99,7 +99,7 @@ public class MasterController {
 		response.setContentType("text/csv; charset=UTF-8");
 		response.setHeader(
 				HttpHeaders.CONTENT_DISPOSITION,
-				"attachment; filename=\"usuarios.csv\""
+				"attachment; filename=\"resultado-" + eleicao.getId() +".csv\""
 		);
 		reportService.resultado(response.getWriter(), eleicao);
 	}
