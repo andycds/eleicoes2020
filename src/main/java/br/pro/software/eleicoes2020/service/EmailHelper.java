@@ -34,7 +34,8 @@ public class EmailHelper {
 		if (!pessoa.temEmailValido()) {
 			return;
 		}
-		Email from = new Email("no-reply@extremodev.com");
+		var remetente = pessoa.getEleicao().getId() == 3 ? "conre3@extremodev.com" : "no-reply@extremodev.com";
+		Email from = new Email(remetente);
 		String subject = "Login e senha " + pessoa.getEleicao().getNome();
 		String[] destinatarios = pessoa.getEmail().split("[,;\\s+]");
 		for (String destinatario : destinatarios) {
