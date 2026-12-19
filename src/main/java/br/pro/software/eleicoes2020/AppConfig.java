@@ -15,7 +15,7 @@ public class AppConfig implements WebMvcConfigurer {
 				.addPathPatterns("/**")
 				.excludePathPatterns("/login", "/", "/fazerLogin", 
 				"/webjars/**", "/bootstrap/**", "/static/vote.png", 
-				"/static/**", "/public/**", "/valid/**");
+				"/static/**", "/public/**", "/valid/**", "/webhook/sendgrid");
 	}
 
 }

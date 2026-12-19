@@ -1,8 +1,9 @@
 package br.pro.software.eleicoes2020.service;
 
 import java.io.IOException;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -30,35 +31,73 @@ public class EmailHelper {
 
 	private static final Logger logger = LoggerFactory.getLogger(EmailHelper.class);
 
-	public static void send(Pessoa pessoa) {
-		if (!pessoa.temEmailValido()) {
-			return;
+	public record ResultadoEnvio(String email, String sgMessageId, boolean sucesso, String motivo) {
+	}
+
+	public static List<ResultadoEnvio> send(Pessoa pessoa) {
+		List<ResultadoEnvio> resultados = new ArrayList<>();
+		if (pessoa == null || !pessoa.temEmailValido()) {
+			return resultados;
 		}
-		var remetente = pessoa.getEleicao().getId() == 3 ? "conre3@extremodev.com" : "no-reply@extremodev.com";
-		Email from = new Email(remetente);
-		String subject = "Login e senha " + pessoa.getEleicao().getNome();
-		String[] destinatarios = pessoa.getEmail().split("[,;\\s+]");
+		String[] destinatarios = pessoa.getEmail().split("[,;\\s]+");
 		for (String destinatario : destinatarios) {
-			if (destinatario.trim().length() > 5) {
-				Email to = new Email(destinatario.trim());
-				Content content = new Content("text/html", conteudo(pessoa));
-				Mail mail = new Mail(from, subject, to, content);
-//				System.out.println(System.getenv("SG_API_KN"));
-						//SendGrid sg = new SendGrid(System.getenv("SG_API_KN"));
+			String emailDestino = destinatario.trim();
+			if (emailDestino.length() > 5 && emailDestino.contains("@")) {
+				Mail mail = construirMail(pessoa, emailDestino);
 				Request request = new Request();
 				try {
 					request.setMethod(Method.POST);
 					request.setEndpoint("mail/send");
 					request.setBody(mail.build());
 					Response response = sg.api(request);
-					System.out.println(response.getStatusCode());
-					System.out.println(response.getHeaders());
-                    logger.warn("email enviado: {}", destinatario.trim());
+					int statusCode = response.getStatusCode();
+					String messageId = extrairMessageId(response.getHeaders());
+					if (statusCode >= 200 && statusCode < 300) {
+						logger.warn("email enviado: {} (messageId={})", emailDestino, messageId);
+						resultados.add(new ResultadoEnvio(emailDestino, messageId, true, null));
+					} else {
+						String motivo = "HTTP " + statusCode + (response.getBody() != null ? ": " + response.getBody() : "");
+						logger.error("erro ao enviar e-mail para {}: {}", emailDestino, motivo);
+						resultados.add(new ResultadoEnvio(emailDestino, messageId, false, motivo));
+					}
 				} catch (IOException ex) {
-					logger.error("erro ao enviar e-mail para: {}", destinatario.trim());
+					logger.error("erro ao enviar e-mail para: {}", emailDestino, ex);
+					resultados.add(new ResultadoEnvio(emailDestino, null, false, ex.getMessage()));
 				}
 			}
 		}
+		return resultados;
+	}
+
+	static Mail construirMail(Pessoa pessoa, String destinatario) {
+		var remetente = (pessoa.getEleicao() != null && Long.valueOf(3L).equals(pessoa.getEleicao().getId()))
+				? "conre3@extremodev.com"
+				: "no-reply@extremodev.com";
+		Email from = new Email(remetente);
+		String nomeEleicao = pessoa.getEleicao() != null ? pessoa.getEleicao().getNome() : "";
+		String subject = "Login e senha " + nomeEleicao;
+		Email to = new Email(destinatario);
+		Content content = new Content("text/html", conteudo(pessoa));
+		Mail mail = new Mail(from, subject, to, content);
+		if (pessoa.getId() != null) {
+			mail.addCustomArg("pessoa_id", String.valueOf(pessoa.getId()));
+		}
+		if (pessoa.getEleicao() != null && pessoa.getEleicao().getId() != null) {
+			mail.addCustomArg("eleicao_id", String.valueOf(pessoa.getEleicao().getId()));
+		}
+		return mail;
+	}
+
+	static String extrairMessageId(Map<String, String> headers) {
+		if (headers == null) {
+			return null;
+		}
+		for (Map.Entry<String, String> entry : headers.entrySet()) {
+			if (entry.getKey() != null && entry.getKey().equalsIgnoreCase("X-Message-Id")) {
+				return entry.getValue();
+			}
+		}
+		return null;
 	}
 
 	private static String conteudo(Pessoa pessoa) {
@@ -106,7 +145,7 @@ public class EmailHelper {
 	}
 
 	private static String adicionarComQuebra(String texto) {
-		return texto.replace("\\n", "<br>");
+		return texto == null ? "" : texto.replace("\\n", "<br>");
 	}
 
 	public static void main(String[] args) {

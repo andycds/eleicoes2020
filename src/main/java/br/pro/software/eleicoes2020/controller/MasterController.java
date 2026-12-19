@@ -1,8 +1,10 @@
 package br.pro.software.eleicoes2020.controller;
 
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import br.pro.software.eleicoes2020.service.*;
@@ -16,6 +18,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import br.pro.software.eleicoes2020.model.ConfirmacaoEmail;
 import br.pro.software.eleicoes2020.model.ConfirmacaoSMS;
 import br.pro.software.eleicoes2020.model.Eleicao;
 import br.pro.software.eleicoes2020.model.Login;
@@ -44,6 +47,9 @@ public class MasterController {
 	
 	@Autowired
 	private ConfirmacaoSMSRepository confirmacaoSMSRepo;
+
+	@Autowired
+	private ConfirmacaoEmailService confirmacaoEmailService;
 	
 	@ModelAttribute
 	public void addAttributes(HttpServletRequest request, Model model) {
@@ -119,6 +125,10 @@ public class MasterController {
 		mv.addObject("votoService", votoService);
 		mv.addObject("pesEdit", new Pessoa());
 		mv.addObject("abaAtiva", "apto");
+		Map<Long, List<ConfirmacaoEmail>> statusEmailsPorPessoa = confirmacaoEmailService != null
+				? confirmacaoEmailService.buscarPorEleicao(eleicao)
+				: Collections.emptyMap();
+		mv.addObject("statusEmailsPorPessoa", statusEmailsPorPessoa);
 		return mv;
 	}
 	
@@ -154,7 +164,7 @@ public class MasterController {
 		Pessoa p = pessoaRepo.findById(id).get();
 		p.setEmail(pessoa.getEmail());
 		pessoaRepo.save(p);
-		EmailHelper.send(p);
+		enviarEmail(p);
 		return "redirect:/master/painelDeControleApto";
 	}
 	
@@ -171,7 +181,7 @@ public class MasterController {
 	public String sendEmail(@PathVariable("id") long id, @ModelAttribute("login") Login login,
 			Pessoa pessoa) {
 		Pessoa p = pessoaRepo.findById(id).get();
-		EmailHelper.send(p);
+		enviarEmail(p);
 		return "redirect:/master/painelDeControleApto";
 	}
 
@@ -183,7 +193,7 @@ public class MasterController {
 				.filter(p -> !jaVotaram.contains(p))
 				.filter(p -> p.getEleicao().getId().equals(id))
 				.toList();
-		pessoas.forEach(EmailHelper::send);
+		pessoas.forEach(this::enviarEmail);
 		return "redirect:/master/painelDeControleApto";
 	}
 
@@ -192,7 +202,7 @@ public class MasterController {
 		List<Pessoa> todas = pessoaRepo.findAllByApto(true);
 		List<Pessoa> jaVotaram = votoRepo.findAll().stream().map(v -> v.getPessoa()).collect(Collectors.toList());
 		List<Pessoa> pessoas  = todas.stream().filter(p -> !jaVotaram.contains(p)).collect(Collectors.toList());
-		pessoas.forEach(EmailHelper::send);
+		pessoas.forEach(this::enviarEmail);
 		return "redirect:/master/painelDeControleApto";
 	}
 
@@ -223,5 +233,13 @@ public class MasterController {
 		String idSms = SMSHelper.send(p);
 		ConfirmacaoSMS confirmacaoSMS = new ConfirmacaoSMS(idSms, p.getCelular());
 		confirmacaoSMSRepo.save(confirmacaoSMS);
+	}
+
+	private void enviarEmail(Pessoa p) {
+		if (confirmacaoEmailService != null) {
+			confirmacaoEmailService.enviarEmail(p);
+		} else {
+			EmailHelper.send(p);
+		}
 	}
 }

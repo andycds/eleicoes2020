@@ -94,8 +94,24 @@
 				</td>
 				<td class="align-middle"><span th:text="${pessoa.login}"></span></td>
 				<td class="align-middle"><span th:text="${pessoa.nome}"></span></td>
-				<td th:if="${votoService.podeVotar(pessoa)}" class="align-middle"></td>
-				<td th:if="!${votoService.podeVotar(pessoa)}" class="align-middle"></td>
+				<td class="align-middle">
+					<th:block th:with="statusLista=${statusEmailsPorPessoa != null ? statusEmailsPorPessoa[pessoa.id] : null}">
+						<span th:if="${statusLista == null or #lists.isEmpty(statusLista)}"
+							class="badge badge-light text-muted" title="Sem registro de envio">—</span>
+						<div th:if="${statusLista != null and !#lists.isEmpty(statusLista)}"
+							th:each="st : ${statusLista}" class="mb-1">
+							<span class="badge" th:classappend="' ' + ${st.badgeClass}"
+								th:text="${st.statusDescricao}"
+								th:title="${st.tooltip}">Enviado</span>
+							<small th:if="${#lists.size(statusLista) > 1}"
+								class="text-muted d-block" style="font-size: 0.72rem;"
+								th:text="${st.email}"></small>
+							<small th:if="${!#strings.isEmpty(st.dataFormatada)}"
+								class="text-muted d-block" style="font-size: 0.75rem;"
+								th:text="${st.dataFormatada}"></small>
+						</div>
+					</th:block>
+				</td>
 				<td>
 					<form action="#" th:object="${pesEdit}" th:method="post" th:action="@{'/master/email/'+${pessoa.id}}">
     					<input type="text" class="form-control" th:id="'email-'+${pessoa.login}" th:name="email" th:value="${pessoa.email}" disabled>

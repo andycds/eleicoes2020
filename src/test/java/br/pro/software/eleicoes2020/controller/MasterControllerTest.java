@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,12 +23,14 @@ import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.templateresolver.ClassLoaderTemplateResolver;
 import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 
+import br.pro.software.eleicoes2020.model.ConfirmacaoEmail;
 import br.pro.software.eleicoes2020.model.Eleicao;
 import br.pro.software.eleicoes2020.model.Login;
 import br.pro.software.eleicoes2020.model.Pessoa;
 import br.pro.software.eleicoes2020.model.Voto;
 import br.pro.software.eleicoes2020.repository.PessoaRepository;
 import br.pro.software.eleicoes2020.repository.VotoRepository;
+import br.pro.software.eleicoes2020.service.ConfirmacaoEmailService;
 import br.pro.software.eleicoes2020.service.VotoService;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,6 +44,9 @@ class MasterControllerTest {
 
 	@Mock
 	private VotoService votoService;
+
+	@Mock
+	private ConfirmacaoEmailService confirmacaoEmailService;
 
 	@InjectMocks
 	private MasterController masterController;
@@ -176,5 +182,37 @@ class MasterControllerTest {
 		assertTrue(html.contains("class=\"btn-moldura mr-2 btn-moldura-apto\""));
 		assertFalse(html.contains("class=\"btn-moldura mr-2 btn-moldura-votou\""));
 		assertFalse(html.contains("class=\"btn-moldura mr-2 btn-moldura-nao-apto\""));
+	}
+
+	@Test
+	void painelDeControleTotalDeveRenderizarStatusDeRecebimentoDosEmails() {
+		Eleicao eleicao = new Eleicao();
+		eleicao.setId(1L);
+		eleicao.setNome("CONRE 3");
+
+		Pessoa p1 = criarPessoa(1L, "Ana", true, eleicao);
+		Pessoa p2 = criarPessoa(2L, "Bruno", true, eleicao);
+		Pessoa p3 = criarPessoa(3L, "Carla", true, eleicao);
+
+		ConfirmacaoEmail statusAna = new ConfirmacaoEmail(1L, 1L, "login1@teste.com", "msg1", "delivered");
+		ConfirmacaoEmail statusBruno = new ConfirmacaoEmail(2L, 1L, "login2@teste.com", "msg2", "bounce");
+		statusBruno.setMotivo("550 User unknown");
+
+		when(pessoaRepo.findAllByEleicaoAndApto(eleicao, true)).thenReturn(new ArrayList<>(List.of(p1, p2, p3)));
+		when(votoRepo.findAll()).thenReturn(List.of());
+		when(confirmacaoEmailService.buscarPorEleicao(eleicao)).thenReturn(Map.of(
+				1L, List.of(statusAna),
+				2L, List.of(statusBruno)
+		));
+
+		ModelAndView mv = masterController.painelDeControleVotouTotal(new Login("master", "123"), eleicao);
+		String html = renderizarPainel(mv);
+
+		assertTrue(html.contains("badge-success"));
+		assertTrue(html.contains(">Entregue</span>"));
+		assertTrue(html.contains("badge-danger"));
+		assertTrue(html.contains(">Rejeitado</span>"));
+		assertTrue(html.contains("550 User unknown"));
+		assertTrue(html.contains("Sem registro de envio"));
 	}
 }
