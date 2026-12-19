@@ -118,6 +118,7 @@ public class MasterController {
 		mv.addObject("pessoas", pessoas);
 		mv.addObject("votoService", votoService);
 		mv.addObject("pesEdit", new Pessoa());
+		mv.addObject("abaAtiva", "apto");
 		return mv;
 	}
 	

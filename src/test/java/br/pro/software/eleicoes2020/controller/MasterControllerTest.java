@@ -151,4 +151,30 @@ class MasterControllerTest {
 		assertFalse(html.contains("class=\"btn-moldura mr-2 btn-moldura-votou\""));
 		assertFalse(html.contains("class=\"btn-moldura mr-2 btn-moldura-apto\""));
 	}
+
+	@Test
+	void painelDeControleTotalDeveMostrarContagemNoBotaoAptoEMolduraSelecionada() {
+		Eleicao eleicao = new Eleicao();
+		eleicao.setId(1L);
+		eleicao.setNome("CONRE 3");
+
+		Pessoa p1 = criarPessoa(1L, "Ana", true, eleicao);
+		Pessoa p2 = criarPessoa(2L, "Bruno", true, eleicao);
+
+		when(pessoaRepo.findAllByEleicaoAndApto(eleicao, true)).thenReturn(new ArrayList<>(List.of(p1, p2)));
+		when(votoRepo.findAll()).thenReturn(List.of());
+
+		ModelAndView mv = masterController.painelDeControleVotouTotal(new Login("master", "123"), eleicao);
+		assertEquals("apto", mv.getModel().get("abaAtiva"));
+
+		String html = renderizarPainel(mv);
+		assertFalse(html.contains("Nesta lista:"));
+		assertTrue(html.contains("class=\"btn btn-success\""));
+		assertTrue(html.contains(">Apto (2)</button>"));
+		assertTrue(html.contains(">Votou</button>"));
+		assertTrue(html.contains(">Não Apto</button>"));
+		assertTrue(html.contains("class=\"btn-moldura mr-2 btn-moldura-apto\""));
+		assertFalse(html.contains("class=\"btn-moldura mr-2 btn-moldura-votou\""));
+		assertFalse(html.contains("class=\"btn-moldura mr-2 btn-moldura-nao-apto\""));
+	}
 }
