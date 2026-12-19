@@ -1,6 +1,6 @@
 # Comandos
 
-Estamos usando a stack heroku-24.
+Estamos usando a stack heroku-26.
 
 ## Iniciar com profile local dev
 
@@ -30,7 +30,15 @@ heroku pg:psql
 
 ## Enviar para Heroku
 
-git push heroku master
+`git push heroku master`
+
+### Outras branchs:
+
+`git push heroku minha_branch:master`
+
+se der erro ao voltar:
+
+`git push heroku master -f`
 
 ## Antigo conexão BD H2
 
