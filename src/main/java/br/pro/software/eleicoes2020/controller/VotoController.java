@@ -103,7 +103,7 @@ public class VotoController {
 	private boolean verificarCandidatosEscolhidos(List<Long> candidatosId) {
 		List<String> nomes = candidatosId.stream().map(i -> candidatoService.obter(i)).map(Candidato::getNome).toList();
 		if ((nomes.contains("Voto em Branco") || nomes.contains("Voto Nulo")) && nomes.size() > 1) return false;
-		return candidatosId.size() <= 3;
+		return !candidatosId.isEmpty() && candidatosId.size() <= 3;
 	}
 
 	@RequestMapping(value = "/comprovante", method = RequestMethod.GET,

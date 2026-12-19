@@ -4,7 +4,24 @@
 <head>
 	<th:block th:replace="~{header :: padrao}"></th:block>
 	<title>Painel De Controle</title>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous"></head>
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+	<style>
+		.btn-moldura {
+			display: inline-block;
+			padding: 3px;
+			border: 2px solid transparent;
+			border-radius: 0.45rem;
+		}
+		.btn-moldura-votou {
+			border-color: #28a745;
+		}
+		.btn-moldura-apto {
+			border-color: #007bff;
+		}
+		.btn-moldura-nao-apto {
+			border-color: #6c757d;
+		}
+	</style>
 	<script type="text/javascript">
     	function edit_email(name) {
     		var el = document.getElementById("email-" + name);
@@ -16,17 +33,38 @@
 			el.disabled = false;
 			el.focus();
 		}
-</script>
+	</script>
+</head>
 <body>
 <div class="container-fluid">
 <div class="row">&nbsp;</div>
-	<div class="row">
-		<div class="col-md-7"><h2 th:text="${eleicao.nome}">Eleição</h2></div>
-		<div class="col-md-1">Nesta lista: <i th:text="${#lists.size(pessoas)}"></i></div>
-		<div class="col-md-1"><a href="/master/painelDeControleVotou"><button class="btn btn-primary" type="button">Votou</button></a></div>
-		<div class="col-md-1"><a href="/master/painelDeControleApto"><button class="btn btn-primary" type="button">Apto</button></a></div>
-		<div class="col-md-1"><a href="/master/painelDeControleNaoApto"><button class="btn btn-secondary" type="button">Não Apto</button></a></div>
-		<div class="col-md-1"><a href="/sair"><button class="btn btn-danger" type="button">Sair</button></a></div>
+	<div class="row align-items-center mb-2">
+		<div class="col-md-6"><h2 th:text="${eleicao.nome}">Eleição</h2></div>
+		<div class="col-md-6 d-flex justify-content-end align-items-center flex-wrap">
+			<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'votou' ? 'btn-moldura-votou' : ''}">
+				<a href="/master/painelDeControleVotou">
+					<button class="btn btn-success" type="button"
+						th:text="${abaAtiva == 'votou' ? 'Votou (' + #lists.size(pessoas) + ')' : 'Votou'}">Votou</button>
+				</a>
+			</span>
+			<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'apto' ? 'btn-moldura-apto' : ''}">
+				<a href="/master/painelDeControleApto">
+					<button class="btn btn-primary" type="button"
+						th:text="${abaAtiva == 'apto' ? 'Apto (' + #lists.size(pessoas) + ')' : 'Apto'}">Apto</button>
+				</a>
+			</span>
+			<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'naoApto' ? 'btn-moldura-nao-apto' : ''}">
+				<a href="/master/painelDeControleNaoApto">
+					<button class="btn btn-secondary" type="button"
+						th:text="${abaAtiva == 'naoApto' ? 'Não Apto (' + #lists.size(pessoas) + ')' : 'Não Apto'}">Não Apto</button>
+				</a>
+			</span>
+			<span class="btn-moldura">
+				<a href="/sair">
+					<button class="btn btn-danger" type="button">Sair</button>
+				</a>
+			</span>
+		</div>
 	</div>
 	<table class="table table-hover">
 		<thead class="thead-light">
