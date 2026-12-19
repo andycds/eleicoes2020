@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import br.pro.software.eleicoes2020.service.ConfirmacaoEmailService;
 import br.pro.software.eleicoes2020.service.SendGridWebhookSignatureVerifier;
@@ -91,6 +91,18 @@ class SendGridWebhookControllerTest {
 
 		ResponseEntity<String> response = controller.receberEventos(
 				"{\"event\":\"delivered\"}".getBytes(StandardCharsets.UTF_8), null, null);
+
+		assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+		verify(service, never()).processarEventosWebhook(any());
+	}
+
+	@Test
+	void deveRetornar400QuandoJsonForInvalido() {
+		ConfirmacaoEmailService service = mock(ConfirmacaoEmailService.class);
+		SendGridWebhookController controller = new SendGridWebhookController(service, verifier, objectMapper, "", false);
+
+		ResponseEntity<String> response = controller.receberEventos(
+				"{json-quebrado".getBytes(StandardCharsets.UTF_8), null, null);
 
 		assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
 		verify(service, never()).processarEventosWebhook(any());

@@ -9,8 +9,9 @@ import java.util.stream.Stream;
 
 import br.pro.software.eleicoes2020.controller.VotoController;
 import br.pro.software.eleicoes2020.model.Eleicao;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sendgrid.Method;
 import com.sendgrid.Request;
 import com.sendgrid.Response;
@@ -129,8 +130,8 @@ public class EmailHelper {
 			if (messages != null && messages.isArray() && !messages.isEmpty()) {
 				StringBuilder sb = new StringBuilder();
 				for (JsonNode message : messages) {
-					String status = message.get("status").asText();
-					String msgId = message.get("msg_id").asText();
+					String status = message.get("status").asString();
+					String msgId = message.get("msg_id").asString();
 					sb.append("Msg ID: " + msgId + " | Status: " + status);
 				}
 				return sb.toString();
@@ -138,7 +139,7 @@ public class EmailHelper {
 				logger.error("Resposta de confirmação de envio não disponível: {}", email);
 				return "?";
 			}
-		} catch (IOException e) {
+		} catch (IOException | JacksonException e) {
 			logger.error("Erro ao acessar confirmação de envio: {}", email);
 			return "erro";
 		}

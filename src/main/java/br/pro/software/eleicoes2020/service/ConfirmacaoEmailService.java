@@ -16,7 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import br.pro.software.eleicoes2020.model.ConfirmacaoEmail;
 import br.pro.software.eleicoes2020.model.Eleicao;
@@ -270,7 +270,7 @@ public class ConfirmacaoEmailService {
 		if (valor == null || valor.isNull()) {
 			return null;
 		}
-		return valor.asText();
+		return valor.isString() ? valor.asString() : valor.toString();
 	}
 
 	private Long parseLong(JsonNode node, String campo) {
@@ -281,7 +281,7 @@ public class ConfirmacaoEmailService {
 		if (valor.isNumber()) {
 			return valor.longValue();
 		}
-		String texto = valor.asText();
+		String texto = valor.isString() ? valor.asString() : valor.toString();
 		if (texto == null || texto.isBlank()) {
 			return null;
 		}
