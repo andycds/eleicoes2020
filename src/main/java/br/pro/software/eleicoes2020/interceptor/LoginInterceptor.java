@@ -12,10 +12,10 @@ public class LoginInterceptor implements HandlerInterceptor {
 	@Override
 	public boolean preHandle(HttpServletRequest request,
 			HttpServletResponse response, Object handler) throws Exception {
-		//pega a sessão
-		HttpSession session = request.getSession();
+		//pega a sessão sem criar uma nova
+		HttpSession session = request.getSession(false);
 		//se ainda não logou, manda para a página de login
-		if (session.getAttribute("login") == null) {
+		if (session == null || session.getAttribute("login") == null) {
 			response.sendRedirect("/login");
 			return false;
 		}

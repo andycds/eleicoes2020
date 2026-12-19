@@ -1,6 +1,7 @@
 package br.pro.software.eleicoes2020.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -34,25 +35,30 @@ public class LoginController {
 
 	@PostMapping("/fazerLogin")
 	public String fazerLogin(HttpServletRequest request, Login login) {
-		if (login.getLogin().startsWith("master") && loginService.logarMaster(login)) {
+		if (login.getLogin() != null && login.getLogin().startsWith("master") && loginService.logarMaster(login)) {
 			request.getSession().setAttribute("login", login);
 			return "redirect:/master/painelDeControleApto";
 		}
-		if (loginService.logar(login)) {			  
-			request.getSession().setAttribute("login", login);
-			if (votoService.jaVotou(Pessoa.of(login))) {
+		Pessoa pessoa = loginService.obterPessoaPorDados(Pessoa.of(login));
+		if (pessoa != null) {
+			if (votoService.jaVotou(pessoa)) {
+				request.getSession().setAttribute("login", login);
 				return "redirect:/comprovante";
 			}
-			if (eleicaoService.noPrazo(Pessoa.of(login))) {
-				if (loginService.apto(login)) {
+			if (eleicaoService.noPrazo(pessoa)) {
+				if (Boolean.TRUE.equals(pessoa.getApto())) {
+					request.getSession().setAttribute("login", login);
 					return "redirect:/votar";
 				} else {
+					invalidarSessao(request);
 					return "redirect:/login?naoApto";
 				}
 			} else {
+				invalidarSessao(request);
 				return "redirect:/login?prazo";
 			}
 		} else {
+			invalidarSessao(request);
 			return "redirect:/login?senha";
 		}
 	}
@@ -60,8 +66,15 @@ public class LoginController {
 
 	@GetMapping(value = {"/logout", "/sair"})
 	public String logout(HttpServletRequest request) {
-		request.getSession().setAttribute("login", null);
-		return "redirect:login";
+		invalidarSessao(request);
+		return "redirect:/login";
+	}
+
+	private void invalidarSessao(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		if (session != null) {
+			session.invalidate();
+		}
 	}
 
 }

@@ -2,6 +2,7 @@ package br.pro.software.eleicoes2020.controller;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.time.Year;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -118,7 +119,7 @@ public class VotoController {
 				ServletUriComponentsBuilder.fromCurrentContextPath().toUriString());
 		
 		var headers = new HttpHeaders();
-		headers.add("Content-Disposition", "inline; filename=comprovante.pdf");
+		headers.add("Content-Disposition", "inline; filename=comprovante-" + Year.now().getValue() + ".pdf");
 
 		return ResponseEntity.ok().headers(headers).contentType(MediaType.APPLICATION_PDF)
 				.body(new InputStreamResource(bis));

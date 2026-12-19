@@ -97,7 +97,7 @@ SELECT 1 FROM voto v WHERE v.pessoa_id = p.id AND v.eleicao_id = 7)
 ORDER BY p.apto desc, p.login
 ) TO 'NAOvotantesConre7.tsv' WITH (FORMAT CSV, DELIMITER E'\t', HEADER);
 
-
+### Resultado
 \copy (WITH expanded AS (
 SELECT unnest(candidatos_id) AS number
 FROM voto
