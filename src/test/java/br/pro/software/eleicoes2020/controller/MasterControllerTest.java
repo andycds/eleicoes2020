@@ -3,6 +3,10 @@ package br.pro.software.eleicoes2020.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -30,7 +34,10 @@ import br.pro.software.eleicoes2020.model.Pessoa;
 import br.pro.software.eleicoes2020.model.Voto;
 import br.pro.software.eleicoes2020.repository.PessoaRepository;
 import br.pro.software.eleicoes2020.repository.VotoRepository;
+import br.pro.software.eleicoes2020.repository.projection.ResultadoProjection;
 import br.pro.software.eleicoes2020.service.ConfirmacaoEmailService;
+import br.pro.software.eleicoes2020.service.EleicaoService;
+import br.pro.software.eleicoes2020.service.ReportService;
 import br.pro.software.eleicoes2020.service.VotoService;
 
 @ExtendWith(MockitoExtension.class)
@@ -47,6 +54,12 @@ class MasterControllerTest {
 
 	@Mock
 	private ConfirmacaoEmailService confirmacaoEmailService;
+
+	@Mock
+	private ReportService reportService;
+
+	@Mock
+	private EleicaoService eleicaoService;
 
 	@InjectMocks
 	private MasterController masterController;
@@ -214,5 +227,111 @@ class MasterControllerTest {
 		assertTrue(html.contains(">Rejeitado</span>"));
 		assertTrue(html.contains("550 User unknown"));
 		assertTrue(html.contains("Sem registro de envio"));
+		assertTrue(html.contains("href=\"/master/resultados\""));
+		assertTrue(html.contains(">Resultados</button>"));
+	}
+
+	private ResultadoProjection projecao(String nome, String votos) {
+		return new ResultadoProjection() {
+			@Override
+			public String getNome() {
+				return nome;
+			}
+
+			@Override
+			public String getVotos() {
+				return votos;
+			}
+		};
+	}
+
+	@Test
+	void resultadosComEleicaoEmAndamentoDeveExibirVotosSemBotoesDeDownload() {
+		Eleicao eleicao = new Eleicao();
+		eleicao.setId(3L);
+		eleicao.setNome("CONRE 3");
+
+		when(reportService.obterResultado(eleicao)).thenReturn(List.of(
+				projecao("Maria", "42"),
+				projecao("João", "15"),
+				projecao("Voto em Branco", "3"),
+				projecao("Voto Nulo", "1")
+		));
+		when(reportService.contarVotantes(eleicao)).thenReturn(30L);
+		when(eleicaoService.encerrada(eleicao)).thenReturn(false);
+
+		ModelAndView mv = masterController.resultados(new Login("master", "123"), eleicao);
+		String html = renderizarPainel(mv);
+
+		assertTrue(html.contains("CONRE 3"));
+		assertTrue(html.contains("Eleição em andamento"));
+		assertTrue(html.contains("Eleitores votantes: 30"));
+		assertTrue(html.contains("Maria"));
+		assertTrue(html.contains("42"));
+		assertTrue(html.contains("Voto em Branco"));
+		assertTrue(html.contains("Voto Nulo"));
+		assertFalse(html.contains("/master/downloadVotantes"));
+		assertFalse(html.contains("/master/downloadNaoVotantes"));
+	}
+
+	@Test
+	void resultadosComEleicaoEncerradaDeveExibirBotoesVotantesENaoVotantes() {
+		Eleicao eleicao = new Eleicao();
+		eleicao.setId(3L);
+		eleicao.setNome("CONRE 3");
+
+		when(reportService.obterResultado(eleicao)).thenReturn(List.of(
+				projecao("Maria", "42"),
+				projecao("Voto em Branco", "0"),
+				projecao("Voto Nulo", "0")
+		));
+		when(reportService.contarVotantes(eleicao)).thenReturn(42L);
+		when(eleicaoService.encerrada(eleicao)).thenReturn(true);
+
+		ModelAndView mv = masterController.resultados(new Login("master", "123"), eleicao);
+		String html = renderizarPainel(mv);
+
+		assertTrue(html.contains("Eleição encerrada"));
+		assertTrue(html.contains("href=\"/master/downloadVotantes\""));
+		assertTrue(html.contains(">Votantes</button>"));
+		assertTrue(html.contains("href=\"/master/downloadNaoVotantes\""));
+		assertTrue(html.contains(">Não votantes</button>"));
+	}
+
+	@Test
+	void downloadsDeVotantesENaoVotantesDevemRetornar403AntesDoEncerramento() throws Exception {
+		Eleicao eleicao = new Eleicao();
+		eleicao.setId(3L);
+		when(eleicaoService.encerrada(eleicao)).thenReturn(false);
+
+		MockHttpServletResponse resp1 = new MockHttpServletResponse();
+		masterController.downloadVotantes(eleicao, resp1);
+		assertEquals(403, resp1.getStatus());
+
+		MockHttpServletResponse resp2 = new MockHttpServletResponse();
+		masterController.downloadNaoVotantes(eleicao, resp2);
+		assertEquals(403, resp2.getStatus());
+
+		verify(reportService, never()).votantes(any(), any());
+		verify(reportService, never()).naoVotantes(any(), any());
+	}
+
+	@Test
+	void downloadsDeVotantesENaoVotantesDevemGerarTsvAposEncerramento() throws Exception {
+		Eleicao eleicao = new Eleicao();
+		eleicao.setId(7L);
+		when(eleicaoService.encerrada(eleicao)).thenReturn(true);
+
+		MockHttpServletResponse resp1 = new MockHttpServletResponse();
+		masterController.downloadVotantes(eleicao, resp1);
+		assertEquals(200, resp1.getStatus());
+		assertEquals("attachment; filename=\"votantes-7.tsv\"", resp1.getHeader("Content-Disposition"));
+		verify(reportService).votantes(any(), eq(eleicao));
+
+		MockHttpServletResponse resp2 = new MockHttpServletResponse();
+		masterController.downloadNaoVotantes(eleicao, resp2);
+		assertEquals(200, resp2.getStatus());
+		assertEquals("attachment; filename=\"NAOvotantes-7.tsv\"", resp2.getHeader("Content-Disposition"));
+		verify(reportService).naoVotantes(any(), eq(eleicao));
 	}
 }

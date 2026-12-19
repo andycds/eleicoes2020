@@ -20,4 +20,15 @@ public class EleicaoService {
 		return eleicao.getInicio().isBefore(agora) &&
 				agora.isBefore(eleicao.getFim());
 	}
+
+	public boolean encerrada(Eleicao eleicao) {
+		return encerrada(eleicao, ZonedDateTime.now());
+	}
+
+	public boolean encerrada(Eleicao eleicao, ZonedDateTime referencia) {
+		if (eleicao == null || eleicao.getFim() == null || referencia == null) {
+			return false;
+		}
+		return !referencia.isBefore(eleicao.getFim());
+	}
 }

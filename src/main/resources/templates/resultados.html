@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:th="http://www.thymeleaf.org">
+<head>
+	<th:block th:replace="~{header :: padrao}"></th:block>
+	<title>Resultados</title>
+</head>
+<body>
+<div class="container">
+	<div class="row">&nbsp;</div>
+	<div class="row align-items-center mb-3">
+		<div class="col-md-6">
+			<h2 class="mb-1" th:text="${eleicao.nome}">Eleição</h2>
+			<div>
+				<span th:if="${eleicaoEncerrada}" class="badge badge-secondary">Eleição encerrada</span>
+				<span th:if="!${eleicaoEncerrada}" class="badge badge-info">Eleição em andamento</span>
+				<span class="text-muted ml-2" th:text="'Eleitores votantes: ' + ${totalVotantes}">Eleitores votantes: 0</span>
+			</div>
+		</div>
+		<div class="col-md-6 d-flex justify-content-end align-items-center flex-wrap">
+			<a th:if="${eleicaoEncerrada}" href="/master/downloadVotantes" class="mr-2">
+				<button class="btn btn-success" type="button">Votantes</button>
+			</a>
+			<a th:if="${eleicaoEncerrada}" href="/master/downloadNaoVotantes" class="mr-2">
+				<button class="btn btn-warning" type="button">Não votantes</button>
+			</a>
+			<a href="/master/painelDeControleTotal" class="mr-2">
+				<button class="btn btn-primary" type="button">Voltar</button>
+			</a>
+			<a href="/sair">
+				<button class="btn btn-danger" type="button">Sair</button>
+			</a>
+		</div>
+	</div>
+
+	<table class="table table-hover table-bordered">
+		<thead class="thead-light">
+			<tr>
+				<th scope="col">Candidato</th>
+				<th scope="col" class="text-right" style="width: 160px;">Votos</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:if="${resultados == null or #lists.isEmpty(resultados)}">
+				<td colspan="2" class="text-center text-muted">Nenhum candidato cadastrado nesta eleição.</td>
+			</tr>
+			<tr th:each="item : ${resultados}"
+				th:classappend="${item.nome == 'Voto em Branco' or item.nome == 'Voto Nulo' ? 'table-secondary font-weight-bold' : ''}">
+				<td th:text="${item.nome}">Candidato</td>
+				<td class="text-right" th:text="${item.votos}">0</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+<div th:replace="~{footer :: scripts}"></div>
+</body>
+</html>

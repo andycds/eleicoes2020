@@ -44,6 +44,9 @@ public class MasterController {
 
 	@Autowired
 	ReportService reportService;
+
+	@Autowired
+	EleicaoService eleicaoService;
 	
 	@Autowired
 	private ConfirmacaoSMSRepository confirmacaoSMSRepo;
@@ -110,6 +113,45 @@ public class MasterController {
 				"attachment; filename=\"resultado-" + eleicao.getId() +".csv\""
 		);
 		reportService.resultado(response.getWriter(), eleicao);
+	}
+
+	@GetMapping("/resultados")
+	public ModelAndView resultados(@ModelAttribute("pessoa") Login login,
+			@ModelAttribute("eleicao") Eleicao eleicao) {
+		ModelAndView mv = new ModelAndView("resultados");
+		mv.addObject("eleicao", eleicao);
+		mv.addObject("resultados", reportService.obterResultado(eleicao));
+		mv.addObject("totalVotantes", reportService.contarVotantes(eleicao));
+		mv.addObject("eleicaoEncerrada", eleicaoService.encerrada(eleicao));
+		return mv;
+	}
+
+	@GetMapping("/downloadVotantes")
+	public void downloadVotantes(@ModelAttribute("eleicao") Eleicao eleicao, HttpServletResponse response) throws IOException {
+		if (!eleicaoService.encerrada(eleicao)) {
+			response.sendError(HttpServletResponse.SC_FORBIDDEN, "A eleição ainda não foi encerrada.");
+			return;
+		}
+		response.setContentType("text/tab-separated-values; charset=UTF-8");
+		response.setHeader(
+				HttpHeaders.CONTENT_DISPOSITION,
+				"attachment; filename=\"votantes-" + eleicao.getId() + ".tsv\""
+		);
+		reportService.votantes(response.getWriter(), eleicao);
+	}
+
+	@GetMapping("/downloadNaoVotantes")
+	public void downloadNaoVotantes(@ModelAttribute("eleicao") Eleicao eleicao, HttpServletResponse response) throws IOException {
+		if (!eleicaoService.encerrada(eleicao)) {
+			response.sendError(HttpServletResponse.SC_FORBIDDEN, "A eleição ainda não foi encerrada.");
+			return;
+		}
+		response.setContentType("text/tab-separated-values; charset=UTF-8");
+		response.setHeader(
+				HttpHeaders.CONTENT_DISPOSITION,
+				"attachment; filename=\"NAOvotantes-" + eleicao.getId() + ".tsv\""
+		);
+		reportService.naoVotantes(response.getWriter(), eleicao);
 	}
 
 	@GetMapping("/painelDeControleTotal")
