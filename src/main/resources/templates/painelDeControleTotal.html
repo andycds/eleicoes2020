@@ -39,36 +39,40 @@
 <div class="container-fluid">
 <div class="row">&nbsp;</div>
 	<div class="row align-items-center mb-2">
-		<div class="col-md-6"><h2 th:text="${eleicao.nome}">Eleição</h2></div>
-		<div class="col-md-6 d-flex justify-content-end align-items-center flex-wrap">
-			<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'votou' ? 'btn-moldura-votou' : ''}">
-				<a href="/master/painelDeControleVotou">
-					<button class="btn btn-success" type="button"
-						th:text="${abaAtiva == 'votou' ? 'Votou (' + #lists.size(pessoas) + ')' : 'Votou'}">Votou</button>
-				</a>
-			</span>
-			<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'apto' ? 'btn-moldura-apto' : ''}">
-				<a href="/master/painelDeControleApto">
-					<button class="btn btn-primary" type="button"
-						th:text="${abaAtiva == 'apto' ? 'Apto (' + #lists.size(pessoas) + ')' : 'Apto'}">Apto</button>
-				</a>
-			</span>
-			<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'naoApto' ? 'btn-moldura-nao-apto' : ''}">
-				<a href="/master/painelDeControleNaoApto">
-					<button class="btn btn-secondary" type="button"
-						th:text="${abaAtiva == 'naoApto' ? 'Não Apto (' + #lists.size(pessoas) + ')' : 'Não Apto'}">Não Apto</button>
-				</a>
-			</span>
-			<span class="btn-moldura mr-2">
-				<a href="/master/resultados">
-					<button class="btn btn-info" type="button">Resultados</button>
-				</a>
-			</span>
-			<span class="btn-moldura">
-				<a href="/sair">
-					<button class="btn btn-danger" type="button">Sair</button>
-				</a>
-			</span>
+		<div class="col-md-4"><h2 class="mb-0" th:text="${eleicao.nome}">Eleição</h2></div>
+		<div class="col-md-8 d-flex justify-content-between align-items-center flex-wrap">
+			<div class="d-flex align-items-center flex-wrap mr-4">
+				<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'votou' ? 'btn-moldura-votou' : ''}">
+					<a href="/master/painelDeControleVotou">
+						<button class="btn btn-success" type="button"
+							th:text="${abaAtiva == 'votou' ? 'Votou (' + #lists.size(pessoas) + ')' : 'Votou'}">Votou</button>
+					</a>
+				</span>
+				<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'apto' ? 'btn-moldura-apto' : ''}">
+					<a href="/master/painelDeControleApto">
+						<button class="btn btn-primary" type="button"
+							th:text="${abaAtiva == 'apto' ? 'Apto (' + #lists.size(pessoas) + ')' : 'Apto'}">Apto</button>
+					</a>
+				</span>
+				<span class="btn-moldura mr-2" th:classappend="${abaAtiva == 'naoApto' ? 'btn-moldura-nao-apto' : ''}">
+					<a href="/master/painelDeControleNaoApto">
+						<button class="btn btn-secondary" type="button"
+							th:text="${abaAtiva == 'naoApto' ? 'Não Apto (' + #lists.size(pessoas) + ')' : 'Não Apto'}">Não Apto</button>
+					</a>
+				</span>
+			</div>
+			<div class="d-flex align-items-center flex-wrap">
+				<span class="btn-moldura mr-2">
+					<a href="/master/resultados">
+						<button class="btn btn-info" type="button">Resultados</button>
+					</a>
+				</span>
+				<span class="btn-moldura">
+					<a href="/sair">
+						<button class="btn btn-danger" type="button">Sair</button>
+					</a>
+				</span>
+			</div>
 		</div>
 	</div>
 	<table class="table table-hover">
