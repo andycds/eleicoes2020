@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: eleicoes2020
+      POSTGRES_USER: anderson
+      POSTGRES_PASSWORD: anderson
+    ports:
+      - "5432:5432"

@@ -35,6 +35,7 @@ import br.pro.software.eleicoes2020.model.Voto;
 import br.pro.software.eleicoes2020.repository.PessoaRepository;
 import br.pro.software.eleicoes2020.repository.VotoRepository;
 import br.pro.software.eleicoes2020.repository.projection.ResultadoProjection;
+import br.pro.software.eleicoes2020.service.BackupService;
 import br.pro.software.eleicoes2020.service.ConfirmacaoEmailService;
 import br.pro.software.eleicoes2020.service.EleicaoService;
 import br.pro.software.eleicoes2020.service.ReportService;
@@ -60,6 +61,9 @@ class MasterControllerTest {
 
 	@Mock
 	private EleicaoService eleicaoService;
+
+	@Mock
+	private BackupService backupService;
 
 	@InjectMocks
 	private MasterController masterController;
@@ -333,5 +337,17 @@ class MasterControllerTest {
 		assertEquals(200, resp2.getStatus());
 		assertEquals("attachment; filename=\"NAOvotantes-7.tsv\"", resp2.getHeader("Content-Disposition"));
 		verify(reportService).naoVotantes(any(), eq(eleicao));
+	}
+
+	@Test
+	void backupDeveDefinirCabecalhosZipEDelegarParaBackupService() throws Exception {
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		masterController.backup(response);
+
+		assertEquals(200, response.getStatus());
+		assertEquals("application/zip", response.getContentType());
+		String disposition = response.getHeader("Content-Disposition");
+		assertTrue(disposition != null && disposition.startsWith("attachment; filename=\"backup-eleicoes-") && disposition.endsWith(".zip\""));
+		verify(backupService).gerarBackupZip(response.getOutputStream());
 	}
 }

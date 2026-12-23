@@ -1,6 +1,9 @@
 package br.pro.software.eleicoes2020.controller;
 
 import java.io.IOException;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -47,6 +50,9 @@ public class MasterController {
 
 	@Autowired
 	EleicaoService eleicaoService;
+
+	@Autowired
+	BackupService backupService;
 	
 	@Autowired
 	private ConfirmacaoSMSRepository confirmacaoSMSRepo;
@@ -152,6 +158,18 @@ public class MasterController {
 				"attachment; filename=\"NAOvotantes-" + eleicao.getId() + ".tsv\""
 		);
 		reportService.naoVotantes(response.getWriter(), eleicao);
+	}
+
+	@GetMapping("/backup")
+	public void backup(HttpServletResponse response) throws IOException {
+		String timestamp = ZonedDateTime.now(ZoneId.of("America/Sao_Paulo"))
+				.format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+		response.setContentType("application/zip");
+		response.setHeader(
+				HttpHeaders.CONTENT_DISPOSITION,
+				"attachment; filename=\"backup-eleicoes-" + timestamp + ".zip\""
+		);
+		backupService.gerarBackupZip(response.getOutputStream());
 	}
 
 	@GetMapping("/painelDeControleTotal")
